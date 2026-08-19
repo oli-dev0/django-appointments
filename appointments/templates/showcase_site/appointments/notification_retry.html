@@ -1,0 +1,31 @@
+{% extends "showcase_site/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Afspraak verwerken — Example Auto Care" %}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'showcase_site/appointments/css/booking.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main id="main" class="booking-page">
+    <section class="booking-shell" aria-labelledby="retry-title">
+      <p class="eyebrow">{% translate "Afspraak" %}</p>
+      <h1 id="retry-title">{% translate "De bevestiging is nog niet volledig verwerkt" %}</h1>
+      <div class="booking-status" role="alert">
+        <strong>{% translate "Uw afspraakgegevens zijn veilig bewaard." %}</strong>
+        <p>
+          {% if retry_failed %}
+            {% translate "De verwerking is opnieuw niet gelukt. Probeer het over enkele ogenblikken nog eens." %}
+          {% else %}
+            {% translate "Probeer de verwerking opnieuw. U hoeft uw gegevens niet opnieuw in te vullen." %}
+          {% endif %}
+        </p>
+      </div>
+      <form method="post" class="booking-form">
+        {% csrf_token %}
+        <button class="button" type="submit" name="action" value="retry_notification">{% translate "Opnieuw proberen" %}</button>
+      </form>
+    </section>
+  </main>
+{% endblock %}

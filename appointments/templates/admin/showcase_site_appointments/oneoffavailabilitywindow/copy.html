@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'showcase_admin:index' %}">{% translate "Home" %}</a>
+    &rsaquo; <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; <a href="{{ change_url }}">{{ source_window }}</a>
+    &rsaquo; {% translate "Kopiëren" %}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main">
+    <p>{% translate "Kopieer deze opgeslagen periode naar elke kalenderdag binnen de gekozen periode. Elke kopie kan daarna apart worden gewijzigd." %}</p>
+
+    <fieldset class="module aligned" aria-labelledby="source-window-heading">
+      <h2 id="source-window-heading">{% translate "Te kopiëren beschikbaarheid" %}</h2>
+      <dl>
+        <dt>{% translate "Datum" %}</dt>
+        <dd>{{ source_window.date|date:"DATE_FORMAT" }}</dd>
+        <dt>{% translate "Tijd" %}</dt>
+        <dd>{{ source_window.starts_at|time:"TIME_FORMAT" }}–{{ source_window.ends_at|time:"TIME_FORMAT" }}</dd>
+        <dt>{% translate "Label" %}</dt>
+        <dd>{{ source_window.label|default:"–" }}</dd>
+        <dt>{% translate "Status" %}</dt>
+        <dd>{% if source_window.is_active %}{% translate "Actief" %}{% else %}{% translate "Inactief" %}{% endif %}</dd>
+      </dl>
+    </fieldset>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <p class="warning">
+        {% translate "Let op: bij vervangen worden alle eenmalige beschikbaarheidsperiodes op de doeldatums verwijderd. De brondatum blijft altijd ongewijzigd." %}
+      </p>
+      <div class="submit-row">
+        <input type="submit" class="default" value="{% translate 'Beschikbaarheid kopiëren' %}">
+        <a href="{{ change_url }}" class="closelink">{% translate "Annuleren" %}</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

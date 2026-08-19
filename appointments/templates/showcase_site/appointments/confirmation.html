@@ -1,0 +1,29 @@
+{% extends "showcase_site/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Afspraak bevestigd — Example Auto Care" %}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'showcase_site/appointments/css/booking.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main id="main" class="booking-page">
+    <section class="booking-shell booking-confirmation" aria-labelledby="confirmation-title">
+      <p class="eyebrow">{% translate "Afspraak bevestigd" %}</p>
+      <h1 id="confirmation-title">{% translate "Uw afspraak is bevestigd." %}</h1>
+      <p>{% translate "De eigenaar neemt contact met u op als er iets gewijzigd moet worden." %}</p>
+      <dl>
+        <div><dt>{% translate "Datum" %}</dt><dd>{{ confirmation.date }}</dd></div>
+        <div><dt>{% translate "Tijdstip" %}</dt><dd>{{ confirmation.time }}</dd></div>
+        <div><dt>{% translate "Voertuigtype" %}</dt><dd>{{ confirmation.vehicle_type }} — {{ confirmation.vehicle_make_model }}</dd></div>
+        <div><dt>{% translate "Totaal" %}</dt><dd>{{ confirmation.estimated_total }}</dd></div>
+        <div>
+          <dt>{% translate "Diensten" %}</dt>
+          <dd><ul>{% for service in confirmation.services %}<li>{{ service }}</li>{% endfor %}</ul></dd>
+        </div>
+      </dl>
+      <a class="button" href="{% url 'showcase_site:home' %}">{% translate "Terug naar de startpagina" %}</a>
+    </section>
+  </main>
+{% endblock %}

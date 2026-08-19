@@ -1,0 +1,13 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  {% if original and has_view_permission and has_change_permission and has_add_permission %}
+    <li>
+      <a href="{% url 'showcase_admin:showcase_site_appointments_oneoffavailabilitywindow_copy' original.pk %}">
+        {% translate "Kopiëren naar datums" %}
+      </a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,407 @@
+{% extends "showcase_site/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Afspraak maken — Example Auto Care" %}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'showcase_site/appointments/css/booking.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main id="main" class="booking-page">
+    <section class="booking-shell" aria-labelledby="booking-title">
+      <header class="booking-heading">
+        <p class="eyebrow">{% translate "Afspraak" %}</p>
+        <h1 id="booking-title">{% translate "Maak een afspraak" %}</h1>
+        <p>
+          {% translate "Bekijk al onze" %}
+          <a href="{% url 'showcase_site:services' %}">{% translate "diensten" %}</a>
+          {% translate "en" %}
+          <a href="{% url 'showcase_site:prices' %}">{% translate "prijzen" %}</a>.
+        </p>
+      </header>
+
+      <nav class="booking-progress" aria-label="{% translate 'Voortgang afspraak' %}">
+        <ol>
+          {% for step in steps %}
+            <li{% if step.is_current %} aria-current="step"{% endif %}>
+              <span aria-hidden="true">{{ step.number }}</span>
+              {{ step.label }}
+            </li>
+          {% endfor %}
+        </ol>
+      </nav>
+
+      {% if notice %}
+        <div class="booking-status" role="status">
+          <strong>{% translate "Let op" %}</strong>
+          <p>{{ notice }}</p>
+        </div>
+      {% endif %}
+
+      {% if current_step == "services" and not service_groups.0.services and not service_groups.1.services %}
+        <div class="booking-empty">
+          <h2>{% translate "Online boeken is tijdelijk niet beschikbaar" %}</h2>
+          <p>{% translate "Er zijn momenteel geen diensten beschikbaar om online te boeken." %}</p>
+          <a class="button" href="{% url 'showcase_site:contact' %}">{% translate "Neem contact op" %}</a>
+        </div>
+      {% else %}
+        <form method="post" class="booking-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="step" value="{{ current_step }}">
+
+          {% if form.errors %}
+            <div class="booking-errors" role="alert" aria-labelledby="booking-errors-title">
+              <h2 id="booking-errors-title">{% translate "Controleer de volgende velden" %}</h2>
+              <ul>
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li><a{% if field.name == 'date' %} data-calendar-error-link{% endif %} href="{% if field.name == 'services' %}#booking-services{% elif field.name == 'date' %}#{{ field.id_for_label }}{% elif field.name == 'starts_at' %}#booking-times{% elif field.name == 'google_place_id' or field.name == 'google_place_display' %}#booking-address{% else %}#{{ field.id_for_label }}{% endif %}">{{ field.label }}: {{ error }}</a></li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if current_step == "services" %}
+            <div class="booking-intro">
+              <h2>{% translate "Kies uw diensten" %}</h2>
+              <p>{% translate "U kunt één of meerdere diensten combineren." %}</p>
+            </div>
+            <div id="booking-services">
+              {% if form.services.errors %}<p class="booking-field-error" id="{{ form.services.auto_id }}_error">{{ form.services.errors|join:" " }}</p>{% endif %}
+              {% for group in service_groups %}
+                {% if group.services %}
+                  <fieldset class="booking-options{% if group.category == "extra" %} booking-options--extras{% endif %}">
+                    <legend>
+                      <span class="booking-section-label">
+                        {% if group.category == "premium" %}
+                          <svg class="booking-label-icon booking-label-icon--sparkle" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 2.5c.8 4.8 2.7 7.7 9.5 9.5-6.8 1.8-8.7 4.7-9.5 9.5-.8-4.8-2.7-7.7-9.5-9.5 6.8-1.8 8.7-4.7 9.5-9.5Z" />
+                            <path d="M5.2 3.2c.3 1.8 1 2.8 3.1 3.3-2.1.5-2.8 1.5-3.1 3.3-.3-1.8-1-2.8-3.1-3.3 2.1-.5 2.8-1.5 3.1-3.3Z" />
+                            <path d="M19 15.1c.2 1.2.8 1.9 2.3 2.3-1.5.4-2.1 1.1-2.3 2.3-.2-1.2-.8-1.9-2.3-2.3 1.5-.4 2.1-1.1 2.3-2.3Z" />
+                          </svg>
+                        {% else %}
+                          <svg class="booking-label-icon booking-label-icon--hand" aria-hidden="true" viewBox="0 0 122.88 86.5" focusable="false"><path d="M1.59 30.87c-2.14-4.55-2.15-8.59.2-12.08 2.53-3.26 7.11-5.49 13.86-6.63C27.26 12.06 28.52 2.07 40.08.24 52.98-1.8 52.26 9.97 66.14 7.6c4.86-.51 11.95 4.81 14 12.94 2.02 8-1.28 10.01-2.96 16.86-1.25 5.09-1.16 10.19-.44 15.26.37 4.45-1.59 7.56-6.24 9.11-1.53.66-3.07 1.29-4.6 1.88.05-1.69.03-3.3-.03-4.79l-.01 0c-.01-.23-.03-.47-.07-.7V47.61c0-2.7-1.11-5.16-2.89-6.94-1.78-1.78-4.24-2.89-6.94-2.89h-.26c-1.14 0-2.23.21-3.25.58l-.08-.08c-1.78-1.78-4.24-2.89-6.94-2.89h-.27c-1.09 0-2.13.18-3.1.52-.17-.19-.35-.37-.54-.54-1.85-1.73-4.36-2.71-7.03-2.71-.57 0-1.12.05-1.66.15-.42-.69-.91-1.32-1.48-1.88-1.62-1.62-3.8-2.68-6.21-2.86-.31-.05-.63-.08-.96-.08-2.35 0-4.52.88-6.2 2.32-.19.15-.37.31-.55.48-1.73 1.73-2.8 4.12-2.8 6.75v3.94c-2.79-1.81-5.51-2.8-8.11-2.67-1.69-2.83-3.55-5.17-4.93-7.94zM24.13 33.96h.27c2.14 0 3.91 1.77 3.91 3.91v14.87h2.54V42.22c0-1.99 1.64-3.63 3.63-3.63 2.28 0 4.18 1.53 4.18 3.91V53l.12-.05h2.74v-7.99c0-1.99 1.64-3.63 3.63-3.63h.27c2.14 0 3.91 1.77 3.91 3.91v7.31h.02l2.71-.02v-5.17c0-1.99 1.64-3.63 3.63-3.63h.27c2.14 0 3.91 1.77 3.91 3.91v10.95c0 .12 0 .27-.02.4l.12.1c.25 7.04-.25 17.14-6.05 22.19-5.75 4.68-11.49 5.9-17.46 4.95-8.14-1.29-12.39-5.7-16.25-12.71L4.94 49.28c-.8-1.87-.7-3.13.1-3.96 3.43-2.24 9.06 2.51 15.28 9.23l.22-.05V37.54c0-1.99 1.64-3.63 3.63-3.63l-.04.05zM85.23 59.02c-1.36.02-2.48-1.07-2.49-2.44-.02-1.36 1.07-2.48 2.44-2.5 2.52-.04 5.65.07 8.97.73 3.41.68 7.04 1.94 10.52 4.22 1.14.75 1.45 2.28.71 3.41-.75 1.14-2.28 1.45-3.41.71-2.85-1.87-5.89-2.92-8.76-3.49-2.98-.58-5.75-.67-7.98-.64zm-.89-19.58c-1.35-.23-2.25-1.52-2.01-2.86.23-1.35 1.52-2.25 2.86-2.01 6.67 1.18 11.61 2.7 15.97 4.99 4.36 2.28 8.03 5.27 12.18 9.4.97.96.97 2.52.01 3.49-.96.97-2.52.97-3.49.01-3.82-3.79-7.14-6.51-10.98-8.53-3.86-2.02-8.36-3.39-14.54-4.49zm3.39-19.21c-1.35-.22-2.26-1.49-2.04-2.83.22-1.35 1.49-2.26 2.83-2.04 6.7 1.09 12.87 3.48 18.44 6.93 5.82 3.6 10.97 8.35 15.39 13.98.84 1.07.66 2.63-.42 3.47-1.07.84-2.63.66-3.47-.42-4.08-5.2-8.8-9.56-14.09-12.84-5.02-3.11-10.59-5.26-16.64-6.25z" /></svg>
+                        {% endif %}
+                        <span>{{ group.label }}</span>
+                      </span>
+                    </legend>
+                    {% for service_card in group.services %}
+                      <label class="booking-option" for="service-{{ service_card.service.pk }}">
+                        <input id="service-{{ service_card.service.pk }}" type="checkbox" name="services" value="{{ service_card.service.pk }}" data-service-category="{{ group.category }}"{% if service_card.service.pk|stringformat:"s" in selected_service_values and group.category != "extra" or service_card.service.pk|stringformat:"s" in selected_service_values and selected_premium_service %} checked{% endif %}{% if group.category == "extra" and not selected_premium_service %} disabled{% endif %}{% if form.services.errors %} aria-invalid="true" aria-describedby="{{ form.services.auto_id }}_error"{% endif %}>
+                        <span>
+                          <strong>{{ service_card.service.name }}</strong>
+                          <small>
+                            <svg class="booking-duration-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3 2"></path></svg>
+                            <span>~ {{ service_card.service.duration_minutes }} min</span>
+                          </small>
+                        </span>
+                        <em class="booking-option__price">{% translate "vanaf" %} {{ service_card.minimum_price }}</em>
+                      </label>
+                    {% endfor %}
+                  </fieldset>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <fieldset class="booking-options booking-options--vehicle">
+              <legend>
+                {{ form.vehicle_type.label }}
+                <small class="booking-field-help">{% translate "Selecteer een type voertuig:" %}</small>
+              </legend>
+              <div id="{{ form.vehicle_type.auto_id }}">
+                {% for value, label in form.vehicle_type.field.choices %}
+                  <label for="{{ form.vehicle_type.auto_id }}_{{ value }}">
+                    <input id="{{ form.vehicle_type.auto_id }}_{{ value }}" type="radio" name="{{ form.vehicle_type.html_name }}" value="{{ value }}"{% if selected_vehicle_type == value %} checked{% endif %}{% if form.vehicle_type.errors %} aria-invalid="true" aria-describedby="{{ form.vehicle_type.auto_id }}_error"{% endif %}>
+                    {% if value == "small_car" %}
+                      <svg class="booking-vehicle-icon booking-vehicle-icon--small" aria-hidden="true" viewBox="0 0 122.88 35.03" focusable="false"><path d="M99.42 13.57c5.93 0 10.73 4.8 10.73 10.73s-4.8 10.73-10.73 10.73-10.73-4.8-10.73-10.73 4.8-10.73 10.73-10.73M79.05 5c-.59 1.27-1.06 2.69-1.42 4.23-.82 2.57.39 3.11 3.19 2.06l6.18-3.7c1.05-.74 1.55-1.47 1.38-2.19-.34-1.42-3.08-2.16-5.33-2.6C80.19 2.23 80.39 2.11 79.05 5M23.86 19.31a4.99 4.99 0 1 0 0 9.98 4.99 4.99 0 0 0 0-9.98m75.56 0a4.99 4.99 0 1 0 0 9.98 4.99 4.99 0 0 0 0-9.98M46.14 12.5c2.77-2.97 5.97-4.9 9.67-6.76C63.91 1.66 68.87 2.16 77.47 2.16l-2.89 7.5c-1.21 1.6-2.58 2.73-4.66 2.84H46.14m-22.28 1.07c5.93 0 10.73 4.8 10.73 10.73s-4.8 10.73-10.73 10.73-10.73-4.8-10.73-10.73 4.8-10.73 10.73-10.73m16.96-3.27c3.52-2.19 7.35-4.15 11.59-5.82 12.91-5.09 22.78-6 36.32-1.9 4.08 1.55 8.16 3.1 12.24 4.06 4.03.96 21.48 1.88 21.91 4.81l-4.31 5.15c1.57 1.36 2.85 3.03 3.32 5.64-.13 1.61-.57 2.96-1.33 4.04-1.29 1.85-5.07 3.76-7.11 2.67-.65-.35-1.02-1.05-1.01-2.24.06-23.9-28.79-21.18-26.62 2.82H35.48c9.32-23.21-30.44-23.3-23.38-.07-2.48 2.68-8.33-1.36-12.1-9.95 1.03-1.02 2.16-1.99 3.42-2.89-.06-.05.06.19-.15-.17-.21-.36.51-1.87 1.99-2.74 7.76-4.55 26.47-4.43 35.56-2.65"></path></svg>
+                    {% elif value == "family_break" %}
+                      <svg class="booking-vehicle-icon booking-vehicle-icon--long" aria-hidden="true" viewBox="0 0 122.88 44.67" focusable="false"><path d="M80.99 39.58 67.2 39.69H34.72c2.68-12.32-5.29-17.34-12.61-16.62-9.42.92-11.9 8.48-10.28 16.77H3.68c-2.33.1-3.41-1.76-3.68-4.89v-5.68c.35-1.99 1.35-3.21 3.32-3.29-.17-2.07.21-3.83 1.13-5.26.42-.67.97-1.27 1.62-1.8 2.29-1.86 4.87-2.06 7.68-2.57 2.73-.5 5.46-.91 8.19-1.24 3.3-.39 6.6-.65 9.9-.74 1.53-.04 1.16.04 2.37-.9 5.94-4.59 12.41-8.35 19.19-11.62C55.77.68 58.8.1 62.35 0h4.84l25.68.12c5.2-.12 13.97-.72 17.66 3.47l7.37 8.37c1.01 1.15 1.05 1.19 1.6 2.63l.77 2c.53 1.4.65 1.49.65 2.98v6.37c1.47.24 2.01.84 1.96 2.73v2.5c0 1.99.06 3.28-1.03 5.1-1.08 1.79-2.84 2.72-5.36 2.71H104.3c1.39-8.31-1.98-15.83-11.39-15.86-7.65-.03-13.19 5-11.92 16.46M40.35 16.78h23.51l1.9-14.02h-4.57c-4.45.52-5.17.67-9.22 2.81-3.33 1.77-6.37 3.71-9.6 5.83-2.82 1.85-2.02 1.86-2.02 5.38m29.52-14.16-2.11 14.18h22.22L86.12 2.66 69.87 2.62m19.96-.11 3.41 14.18h16.1c.53-.37 1-.8 1.4-1.3.82-1.02 1.15-1.3.46-2.28l-3.07-4.43c-1.47-2.12-2.18-3.64-4.58-4.87-2.95-1.5-4.92-1.31-8.07-1.31H89.83M92.97 25.95a9.36 9.36 0 1 1 0 18.72 9.36 9.36 0 0 1 0-18.72m-69.62 0a9.36 9.36 0 1 1 0 18.72 9.36 9.36 0 0 1 0-18.72"></path></svg>
+                    {% else %}
+                      <svg class="booking-vehicle-icon booking-vehicle-icon--suv" aria-hidden="true" viewBox="0 0 122.88 61.11" focusable="false"><path d="M65.22 0h26.54 6.63c.38 0 .52.34.68.68l2.66 5.53c.16.34-.31.68-.68.68H55.93C52.98 6.9 58.02 0 65.22 0M23.83 45.74v3.74h3.74c-.45-1.83-1.91-3.29-3.74-3.74m3.74 6.19h-3.74v3.74c1.83-.45 3.29-1.91 3.74-3.74m-6.18 3.74v-3.74h-3.74c.45 1.83 1.91 3.29 3.74 3.74m-3.75-6.18h3.74v-3.74c-1.83.45-3.29 1.91-3.74 3.74m66.22-3.75h3.74c-.45-1.83-1.91-3.29-3.74-3.74m3.74 6.19h-3.74v3.74c1.83-.45 3.29-1.91 3.74-3.74m-6.18 3.74v-3.74h-3.74c.45 1.83 1.91 3.29 3.74 3.74m-3.75-6.18h3.74v-3.74c-1.83.45-3.29 1.91-3.74 3.74m5.8-36.72h3.52c5.08.23 7.17.05 9.19 1.59 2.5 1.91 3.48 10.35 4.52 14.25.07.26-.23.5-.5.5H90.88c-.27 0-.47-.22-.5-.5l-1.22-15.35c-.02-.27.23-.5.5-.5m-23.57.09h-11.5c-5.25 0-13.89 8.63-16.15 15.61-.11.34.29.65.65.65h25.18c.36 0 .6-.29.65-.65l1.83-14.96c.03-.36-.31-.65-.66-.65m4.98-.06h14.07c.27 0 .48.23.5.5l1.07 15.32c.02.27-.23.5-.5.5H69.24c-.27 0-.53-.23-.5-.5l1.83-15.32c.03-.27.22-.5.5-.5M22.61 40.31a10.4 10.4 0 1 1 0 20.8 10.4 10.4 0 0 1 0-20.8m66.22 0a10.4 10.4 0 1 1 0 20.8 10.4 10.4 0 0 1 0-20.8M1.81 40.78c.53-.24 1.11-.35 1.74-.34-.03-3.28.19-6.14.95-8.17.28-1.17.79-2.02 1.47-2.64 2.14-1.91 21.25-3.59 25.28-4.11 4.95-4.84 10.46-9.27 16.33-13.46 1.63-1.38 3.96-2.06 6.9-2.13l46.41-.04c3.51-.02 6.21 1.48 7.93 4.85l3.87 11.15.88-.24v-4.34c-.16-1.45.41-2.17 1.52-2.35h5.2c1.43.06 2.44.78 2.6 2.85v15.42c.01 1.59-.57 2.63-2.04 2.85h-4.83c-.48.11-.33.48-.37.99v5.26c-.35 3.88-1.41 6.88-4.52 7.27h-9.41c.2-4.56-.66-8.29-2.75-11.08-7.59-10.14-24.06-4.1-22.95 11.11H35.58c.34-4.86-.58-8.55-2.59-11.2-7.57-9.99-25.18-4.6-23.1 11.51H3.64C-.13 53.94-1.36 42.19 1.81 40.78"></path></svg>
+                    {% endif %}
+                    <span>{{ label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% if form.vehicle_type.errors %}<p class="booking-field-error" id="{{ form.vehicle_type.auto_id }}_error">{{ form.vehicle_type.errors|join:" " }}</p>{% endif %}
+              <div class="booking-field booking-field--vehicle-model">
+                <label class="visually-hidden" for="{{ form.vehicle_make_model.id_for_label }}">{{ form.vehicle_make_model.label }}</label>
+                {{ form.vehicle_make_model }}
+                {% if form.vehicle_make_model.errors %}<p class="booking-field-error" id="{{ form.vehicle_make_model.auto_id }}_error">{{ form.vehicle_make_model.errors|join:" " }}</p>{% endif %}
+              </div>
+            </fieldset>
+          {% elif current_step == "vehicle_date" %}
+            <div class="booking-field booking-date-field">
+              <label id="booking-date-label" class="booking-section-label" for="{{ form.date.id_for_label }}">
+                <svg class="booking-label-icon booking-label-icon--calendar" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+                <span>{{ form.date.label }}</span>
+              </label>
+              <section
+                id="booking-calendar"
+                class="booking-calendar"
+                tabindex="-1"
+                aria-labelledby="booking-date-label booking-calendar-month"
+                data-booking-calendar
+                data-availability-url="{% url 'showcase_site:booking_availability' %}"
+                data-initial-month="{{ calendar_initial_month }}"
+                data-selected-date="{{ calendar_selected_date }}"
+                data-loading-text="{% translate 'Beschikbaarheid laden…' %}"
+                data-error-text="{% translate 'De beschikbaarheid kon niet worden geladen. Kies hieronder een datum of probeer het opnieuw.' %}"
+                data-empty-text="{% translate 'Er zijn geen afspraken beschikbaar in deze maand.' %}"
+                data-all-empty-text="{% translate 'Er zijn voorlopig geen online afspraken beschikbaar.' %}"
+                data-contact-label="{% translate 'Neem contact op' %}"
+                data-contact-url="{% url 'showcase_site:contact' %}"
+                {% if form.date.errors %}aria-invalid="true" aria-describedby="{{ form.date.auto_id }}_error"{% endif %}
+                hidden
+              >
+                <div class="booking-calendar__header">
+                  <button type="button" class="booking-calendar__nav" data-calendar-previous aria-label="{% translate 'Vorige maand' %}">←</button>
+                  <h2 id="booking-calendar-month" tabindex="-1" data-calendar-month></h2>
+                  <button type="button" class="booking-calendar__nav" data-calendar-next aria-label="{% translate 'Volgende maand' %}">→</button>
+                </div>
+                <div class="booking-calendar__weekdays" aria-hidden="true">
+                  <span>{% translate "Ma" %}</span>
+                  <span>{% translate "Di" %}</span>
+                  <span>{% translate "Wo" %}</span>
+                  <span>{% translate "Do" %}</span>
+                  <span>{% translate "Vr" %}</span>
+                  <span>{% translate "Za" %}</span>
+                  <span>{% translate "Zo" %}</span>
+                </div>
+                <div class="booking-calendar__days" role="grid" aria-labelledby="booking-calendar-month" data-calendar-days></div>
+                <div class="booking-calendar__status" role="status" aria-live="polite" data-calendar-status></div>
+              </section>
+              <div class="booking-date-fallback" data-date-fallback>
+                {{ form.date }}
+                <p>{% translate "Kies een datum. Na 'Verder' verschijnen de beschikbare tijdstippen." %}</p>
+              </div>
+              {% if form.date.errors %}<p class="booking-field-error" id="{{ form.date.auto_id }}_error">{{ form.date.errors|join:" " }}</p>{% endif %}
+            </div>
+            <fieldset id="booking-times" class="booking-options booking-times" tabindex="-1"{% if form.starts_at.errors %} aria-invalid="true" aria-describedby="{{ form.starts_at.auto_id }}_error"{% endif %}>
+              <legend><span class="booking-section-label"><svg class="booking-label-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg><span>{{ form.starts_at.label }}</span></span></legend>
+              <div data-time-options>
+                {% if form.starts_at.field.choices %}
+                  {{ form.starts_at }}
+                {% else %}
+                  <p>{% translate "Kies eerst een beschikbare datum om tijdstippen te bekijken." %}</p>
+                {% endif %}
+              </div>
+              {% if form.starts_at.errors %}<p class="booking-field-error" id="{{ form.starts_at.auto_id }}_error">{{ form.starts_at.errors|join:" " }}</p>{% endif %}
+            </fieldset>
+          {% elif current_step == "customer" %}
+            <fieldset class="booking-details">
+              <legend>{% translate "Uw contact- en adresgegevens" %}</legend>
+              <div class="booking-field">
+                <label class="booking-field-label" for="{{ form.customer_name.id_for_label }}"><svg class="booking-label-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4.5 21a7.5 7.5 0 0 1 15 0" /></svg><span>{{ form.customer_name.label }} <span aria-hidden="true">*</span></span></label>
+                {{ form.customer_name }}
+                {% if form.customer_name.errors %}<p class="booking-field-error" id="{{ form.customer_name.auto_id }}_error">{{ form.customer_name.errors|join:" " }}</p>{% endif %}
+              </div>
+              <div class="booking-field">
+                <label class="booking-field-label" for="{{ form.customer_email.id_for_label }}"><svg class="booking-label-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg><span>{{ form.customer_email.label }} <span aria-hidden="true">*</span></span></label>
+                {{ form.customer_email }}
+                {% if form.customer_email.errors %}<p class="booking-field-error" id="{{ form.customer_email.auto_id }}_error">{{ form.customer_email.errors|join:" " }}</p>{% endif %}
+              </div>
+              <div class="booking-field">
+                <label class="booking-field-label" for="{{ form.customer_phone.id_for_label }}"><svg class="booking-label-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M7 3h3l2 5-2 1a12 12 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2C11.4 19 5 12.6 5 5a2 2 0 0 1 2-2Z" /></svg><span>{{ form.customer_phone.label }} <span aria-hidden="true">*</span></span></label>
+                {{ form.customer_phone }}
+                {% if form.customer_phone.errors %}<p class="booking-field-error" id="{{ form.customer_phone.auto_id }}_error">{{ form.customer_phone.errors|join:" " }}</p>{% endif %}
+              </div>
+
+              <div
+                id="booking-address"
+                class="booking-field booking-location"
+                data-google-location
+                data-google-browser-key="{{ google_maps_browser_key }}"
+                data-loading-text="{% translate 'Adreskeuze laden…' %}"
+                data-ready-text="{% translate 'Typ uw adres en kies een suggestie van Google.' %}"
+                data-house-number-text="{% translate 'Vul uw huisnummer in om het adres te controleren.' %}"
+                data-house-number-checking-text="{% translate 'Adres controleren…' %}"
+                data-house-number-error-text="{% translate 'We konden dit huisnummer niet vinden. Controleer het nummer en probeer opnieuw.' %}"
+                data-fetch-error-text="{% translate 'Dit adres kon niet worden geladen. Kies het opnieuw.' %}"
+                data-unavailable-text="{% translate 'Online adresvalidatie is tijdelijk niet beschikbaar.' %}"
+                data-calculating-text="{% translate 'Route berekenen…' %}"
+              >
+                <div data-location-prompt>
+                  <label class="booking-field-label" for="booking-address-widget"><svg class="booking-label-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z" /><circle cx="12" cy="10" r="2" /></svg><span>{% translate "Adres" %} <span aria-hidden="true">*</span></span></label>
+                </div>
+                {{ form.google_place_id }}
+                {{ form.google_place_display }}
+                <div
+                  id="booking-address-widget-mount"
+                  class="booking-location__widget"
+                  aria-describedby="booking-location-status{% if form.google_place_id.errors or form.google_place_display.errors %} booking-address-error{% endif %}"
+                ></div>
+                <div class="booking-location__selected" data-location-selected{% if not form.google_place_id.value %} hidden{% endif %}>
+                  <strong>{% translate "Geselecteerd adres" %}</strong>
+                  <p data-location-selected-address>{{ form.google_place_display.value }}</p>
+                  <button class="button button--secondary" type="button" data-location-replace>{% translate "Ander adres kiezen" %}</button>
+                </div>
+                <div class="booking-location__house-number" data-house-number-step hidden>
+                  <label for="booking-house-number">{% translate "Huisnummer" %} <span aria-hidden="true">*</span></label>
+                  <div>
+                    <input id="booking-house-number" type="text" inputmode="text" autocomplete="address-line2" maxlength="20" data-house-number>
+                    <button class="button button--secondary" type="button" data-house-number-check>{% translate "Adres controleren" %}</button>
+                  </div>
+                </div>
+                <p id="booking-location-status" class="booking-location__status" aria-live="polite" data-location-status>
+                  {% if google_maps_browser_key %}{% translate "Adreskeuze laden…" %}{% else %}{% translate "Online adresvalidatie is tijdelijk niet beschikbaar." %}{% endif %}
+                </p>
+                {% if form.google_place_id.errors or form.google_place_display.errors %}
+                  <p class="booking-field-error" id="booking-address-error" role="alert">{{ form.google_place_id.errors|join:" " }} {{ form.google_place_display.errors|join:" " }}</p>
+                {% endif %}
+                <div class="booking-location__fallback" data-location-fallback{% if google_maps_browser_key %} hidden{% endif %}>
+                  <p>{% translate "U kunt zonder online adrescontrole niet verder boeken." %}</p>
+                  <a href="{% url 'showcase_site:contact' %}">{% translate "Neem contact op" %}</a>
+                </div>
+                <noscript>
+                  <p class="booking-location__fallback">{% translate "Schakel JavaScript in om een adres te kiezen, of neem contact met ons op." %} <a href="{% url 'showcase_site:contact' %}">{% translate "Neem contact op" %}</a></p>
+                </noscript>
+                <p class="booking-location__privacy" data-location-privacy>
+                  {% translate "Uw ingetypte adres en geselecteerde locatie worden met Google gedeeld voor suggesties en de routeberekening." %}
+                  <a href="{% url 'showcase_site:privacy' %}">{% translate "Meer in onze privacyverklaring." %}</a>
+                </p>
+              </div>
+
+              <div class="booking-field">
+                <label class="booking-field-label" for="{{ form.customer_notes.id_for_label }}"><svg class="booking-label-icon booking-label-icon--warning" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4" /><circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none" /></svg><span>{{ form.customer_notes.label }}</span></label>
+                {{ form.customer_notes }}
+                {% if form.customer_notes.errors %}<p class="booking-field-error" id="{{ form.customer_notes.auto_id }}_error">{{ form.customer_notes.errors|join:" " }}</p>{% endif %}
+              </div>
+            </fieldset>
+          {% else %}
+            <section class="booking-review" aria-labelledby="review-title">
+              <h2 id="review-title">{% translate "Controleer uw afspraak" %}</h2>
+              <dl>
+                <div>
+                  <dt>{% translate "Diensten" %}</dt>
+                  <dd><ul>{% for service in selected_services %}<li>{{ service.name }}</li>{% endfor %}</ul></dd>
+                </div>
+                <div><dt>{% translate "Voertuig" %}</dt><dd>{{ vehicle_label }}</dd></div>
+                <div><dt>{% translate "Merk en model" %}</dt><dd>{{ vehicle_make_model }}</dd></div>
+                <div><dt>{% translate "Geschatte duur" %}</dt><dd>~ {{ duration_minutes }} min</dd></div>
+                <div><dt>{% translate "Datum" %}</dt><dd>{{ selected_date|date:"l j F Y" }}</dd></div>
+                <div><dt>{% translate "Tijdstip" %}</dt><dd>{{ selected_time }}</dd></div>
+                <div><dt>{% translate "Adres" %}</dt><dd>{{ customer_address }}</dd></div>
+              </dl>
+
+              {% if quote %}
+                <section class="booking-quote" aria-labelledby="quote-title">
+                  <h3 id="quote-title">{% translate "Prijsraming" %}</h3>
+                  <ul class="booking-line-items">
+                    {% for line in quote.lines %}
+                      <li>
+                        <span>
+                          <strong>{{ line.service_name }}</strong>
+                          <small>
+                            <svg class="booking-duration-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3 2"></path></svg>
+                            <span>~ {{ line.duration_minutes }} min</span>
+                          </small>
+                        </span>
+                        <span class="booking-line-item__prices">
+                          <strong>{{ line.line_total }}</strong>
+                        </span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  <dl>
+                    <div><dt>{% translate "Heen-en-terugafstand" %}</dt><dd>{{ quote.distance }}</dd></div>
+                    <div>
+                      <dt>{% translate "Transportkost" %}</dt>
+                      <dd>
+                        {{ quote.travel_fee }}
+                        <small>
+                          {% translate "Tot en met 10 km is er geen transportkost; daarna wordt €0,35 per kilometer aangerekend." %}
+                          <a href="https://bosa.belgium.be/nl/news/het-staatsblad-kilometervergoeding-vanaf-1-juli-2026" target="_blank" rel="noopener noreferrer">{% translate "Meer informatie." %}</a>
+                        </small>
+                      </dd>
+                    </div>
+                    <div><dt>{% translate "Subtotaal diensten" %}</dt><dd>{{ quote.service_subtotal }}</dd></div>
+                    <div>
+                      <dt>{% translate "Korting" %}</dt>
+                      <dd>
+                        {% if quote.discount_code %}{{ quote.discount_code }} — {% endif %}{{ quote.discount }}
+                        {% if discount_source == "actie" %}
+                          <small>{% translate "Automatische Actie" %}{% if discount_label %}: {{ discount_label }}{% endif %}</small>
+                        {% elif not quote.discount_code %}
+                          <small>{% translate "Geen korting toegepast" %}</small>
+                        {% endif %}
+                      </dd>
+                    </div>
+                    <div class="booking-quote__total"><dt>{% translate "Geschat totaal" %}</dt><dd>{{ quote.estimated_total }}</dd></div>
+                  </dl>
+                </section>
+                <div class="booking-status">
+                  <strong>{% translate "Betaling ter plaatse" %}</strong>
+                  <p>{% translate "U betaalt bij de afspraak met cash of Payconiq. Online betaling is niet nodig." %}</p>
+                </div>
+                <p class="booking-disclaimer">
+                  <svg class="booking-label-icon booking-label-icon--info" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="8" r="0.7" fill="currentColor" stroke="none" /></svg>
+                  <span>{{ quote.disclaimer }}</span>
+                </p>
+              {% else %}
+                <div class="booking-status" role="alert">
+                  <strong>{% translate "De prijsraming is nog niet beschikbaar" %}</strong>
+                  <p>{% translate "De route of korting kon niet veilig worden gevalideerd. Er wordt geen transportkost van €0 verondersteld. Probeer opnieuw of neem contact met ons op." %}</p>
+                  <a href="{% url 'showcase_site:contact' %}">{% translate "Neem contact op" %}</a>
+                </div>
+              {% endif %}
+
+              <div class="booking-field booking-discount-field">
+                <label for="{{ form.discount_code.id_for_label }}">{{ form.discount_code.label }}</label>
+                <div class="booking-discount-control">
+                  {{ form.discount_code }}
+                  <button class="booking-discount-apply" type="submit" name="action" value="apply_discount"{% if not form.discount_code.value %} disabled{% endif %}>{% translate "Toevoegen" %}</button>
+                </div>
+                <small>{% translate "Een nieuwe code vervangt een eerder ingevoerde code." %}</small>
+                {% if form.discount_code.errors %}<p class="booking-field-error" id="{{ form.discount_code.auto_id }}_error">{{ form.discount_code.errors|join:" " }}</p>{% endif %}
+                {% if discount_error %}<p class="booking-field-error" id="discount-code-availability-error">{% translate "Deze kortingscode is niet beschikbaar. Controleer de code of ga verder zonder korting." %}</p>{% endif %}
+              </div>
+              <div class="booking-check booking-check--terms">
+                {{ form.terms_accepted }}
+                <label for="{{ form.terms_accepted.id_for_label }}">
+                  {% translate "Ik heb de" %} <a href="{% url 'showcase_site:terms' %}">{% translate "Algemene Voorwaarden" %}</a> {% translate "gelezen en ga ermee akkoord." %}
+                </label>
+              </div>
+              {% if form.terms_accepted.errors %}<p class="booking-field-error" id="{{ form.terms_accepted.auto_id }}_error">{{ form.terms_accepted.errors|join:" " }}</p>{% endif %}
+              <p class="booking-consent-title">{% translate "Ik geef toestemming:" %}</p>
+              <div class="booking-check">
+                {{ form.follow_up_opted_in }}
+                <label for="{{ form.follow_up_opted_in.id_for_label }}">
+                  {% translate "om mij na ongeveer zes weken te herinneren aan een nieuwe autoreiniging." %}
+                </label>
+              </div>
+              {% if form.follow_up_opted_in.errors %}<p class="booking-field-error" id="{{ form.follow_up_opted_in.auto_id }}_error">{{ form.follow_up_opted_in.errors|join:" " }}</p>{% endif %}
+              <div class="booking-check">
+                {{ form.photo_consent }}
+                <label for="{{ form.photo_consent.id_for_label }}">{{ form.photo_consent.label }}</label>
+              </div>
+              <p class="booking-consent-privacy">
+                {% translate "Uw toestemming is vrijwillig en kan altijd worden ingetrokken." %}
+                <a href="{% url 'showcase_site:privacy' %}">{% translate "Meer in onze privacyverklaring" %}</a>.
+              </p>
+            </section>
+          {% endif %}
+
+          <div class="booking-actions">
+            {% if has_back %}<button class="button button--secondary" type="submit" name="action" value="back" formnovalidate>{% translate "Terug" %}</button>{% endif %}
+            {% if current_step != "review" or quote %}
+              <button class="button" type="submit" name="action" value="continue">
+                {% if current_step == "review" %}{% translate "Afspraak bevestigen" %}{% else %}{% translate "Verder" %}{% endif %}
+              </button>
+            {% endif %}
+            <button class="booking-restart" type="submit" name="action" value="restart" formnovalidate>{% translate "Opnieuw beginnen" %}</button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if current_step == "services" %}<script src="{% static 'showcase_site/appointments/js/booking.js' %}" defer></script>{% endif %}
+  {% if current_step == "vehicle_date" %}<script src="{% static 'showcase_site/appointments/js/calendar.js' %}" defer></script>{% endif %}
+  {% if current_step == "customer" %}<script src="{% static 'showcase_site/appointments/js/google-places.js' %}" defer></script>{% endif %}
+  {% if current_step == "review" %}<script src="{% static 'showcase_site/appointments/js/booking-review.js' %}" defer></script>{% endif %}
+{% endblock %}

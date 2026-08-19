@@ -1,0 +1,18 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  {% if original %}
+    <li><a href="{% url 'showcase_admin:showcase_site_appointments_appointment_reschedule' original.pk %}">{% translate "Afspraak verplaatsen" %}</a></li>
+    <li><a href="{% url 'showcase_admin:showcase_site_appointments_appointment_cancel' original.pk %}">{% translate "Afspraak annuleren" %}</a></li>
+    {% if original.follow_up_opted_in and not original.follow_up_withdrawn_at %}
+      <li>
+        <form method="post" action="{% url 'showcase_admin:showcase_site_appointments_appointment_withdraw_follow_up' original.pk %}">
+          {% csrf_token %}
+          <button type="submit">{% translate "Opvolgtoestemming intrekken" %}</button>
+        </form>
+      </li>
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

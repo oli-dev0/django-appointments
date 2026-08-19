@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="default">{% translate "Nieuw tijdstip opslaan" %}</button>
+    <a href="{{ change_url }}">{% translate "Terug" %}</a>
+  </form>
+{% endblock %}
