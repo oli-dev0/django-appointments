@@ -6,15 +6,15 @@ from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
-from apps.showcase_site.appointments.constants import PHOTO_CONSENT_TEXT
-from apps.showcase_site.appointments.drafts import (
+from appointments.constants import PHOTO_CONSENT_TEXT
+from appointments.drafts import (
     invalidate_after_address,
     invalidate_after_date,
     invalidate_after_discount,
     invalidate_after_services,
     invalidate_after_vehicle,
 )
-from apps.showcase_site.appointments.forms import (
+from appointments.forms import (
     BookingCustomerForm,
     BookingReviewForm,
     BookingServiceForm,
@@ -22,7 +22,7 @@ from apps.showcase_site.appointments.forms import (
     BookingVehicleDateForm,
     WeeklyAvailabilityAdminForm,
 )
-from apps.showcase_site.appointments.models import (
+from appointments.models import (
     Appointment,
     AppointmentDay,
     AppointmentService,

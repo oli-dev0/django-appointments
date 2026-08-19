@@ -11,13 +11,13 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.core.admin_sites import dev_admin_site
 from apps.showcase_site.admin_site import showcase_admin_site
-from apps.showcase_site.appointments.constants import PHOTO_CONSENT_TEXT
-from apps.showcase_site.appointments.integrations import (
+from appointments.constants import PHOTO_CONSENT_TEXT
+from appointments.integrations import (
     FinalSubmissionPreparation,
     IntegrationReadiness,
     NotificationAcceptance,
 )
-from apps.showcase_site.appointments.models import (
+from appointments.models import (
     Appointment,
     AppointmentDay,
     AppointmentService,
@@ -25,7 +25,7 @@ from apps.showcase_site.appointments.models import (
     UnavailabilityPeriod,
     WeeklyAvailabilityWindow,
 )
-from apps.showcase_site.appointments.services import BookingOutcome, BookingResult
+from appointments.services import BookingOutcome, BookingResult
 from apps.showcase_site.diensten.models import Service
 
 from .helpers import (
@@ -433,11 +433,11 @@ class BookingViewTests(TestCase):
         self.assertEqual(state['data']['customer_email'], 'jan@example.com')
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.accept_owner_notification',
+        'appointments.views.integrations.accept_owner_notification',
         return_value=NotificationAcceptance(accepted=True),
     )
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result={'one_way_distance_metres': 5000},
@@ -475,14 +475,14 @@ class BookingViewTests(TestCase):
         self.assertEqual(repeated['Location'], reverse('showcase_site:booking'))
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.accept_owner_notification',
+        'appointments.views.integrations.accept_owner_notification',
         side_effect=(
             NotificationAcceptance(accepted=False, retryable=True),
             NotificationAcceptance(accepted=True),
         ),
     )
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result={'one_way_distance_metres': 5000},
@@ -514,16 +514,16 @@ class BookingViewTests(TestCase):
         self.assertEqual(Appointment.objects.count(), 1)
         self.assertEqual(notify.call_count, 2)
 
-    @patch('apps.showcase_site.appointments.views.integrations.accept_owner_notification')
+    @patch('appointments.views.integrations.accept_owner_notification')
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result={'one_way_distance_metres': 5000},
         ),
     )
     @patch(
-        'apps.showcase_site.appointments.views.create_confirmed_appointment',
+        'appointments.views.create_confirmed_appointment',
         return_value=BookingResult(BookingOutcome.RATE_LIMITED, error='rate_limited'),
     )
     def test_final_booking_rate_limit_is_recoverable_and_sends_no_email(
@@ -550,11 +550,11 @@ class BookingViewTests(TestCase):
         notify.assert_not_called()
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(IntegrationReadiness.READY),
     )
     @patch(
-        'apps.showcase_site.appointments.views.create_confirmed_appointment',
+        'appointments.views.create_confirmed_appointment',
         return_value=BookingResult(BookingOutcome.SLOT_UNAVAILABLE),
     )
     def test_slot_loss_returns_to_time_and_preserves_customer_values(self, _create, _prepare):

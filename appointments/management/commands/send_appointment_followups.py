@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.showcase_site.appointments.notifications import send_due_follow_up_notifications
+from appointments.notifications import send_due_follow_up_notifications
 
 
 class Command(BaseCommand):

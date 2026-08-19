@@ -10,9 +10,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.showcase_site.appointments.drafts import SESSION_KEY, new_booking_state
-from apps.showcase_site.appointments.google_routes import CalculatedRoute
-from apps.showcase_site.appointments.location import (
+from appointments.drafts import SESSION_KEY, new_booking_state
+from appointments.google_routes import CalculatedRoute
+from appointments.location import (
     LocationError,
     LocationProviderError,
     LocationRouteResult,
@@ -20,7 +20,7 @@ from apps.showcase_site.appointments.location import (
     resolve_location_route,
     selection_fingerprint,
 )
-from apps.showcase_site.appointments.models import Appointment
+from appointments.models import Appointment
 from apps.showcase_site.diensten.models import Service
 
 from .helpers import (
@@ -117,7 +117,7 @@ class LocationOrchestrationTests(TestCase):
         request = self.request()
         places = Mock()
         with patch(
-            'apps.showcase_site.appointments.location_rate_limits.consume_location_limit',
+            'appointments.location_rate_limits.consume_location_limit',
             return_value=False,
         ):
             limited = resolve_location_route(
@@ -129,7 +129,7 @@ class LocationOrchestrationTests(TestCase):
         places.resolve.assert_not_called()
 
         with patch(
-            'apps.showcase_site.appointments.location_rate_limits.consume_location_limit',
+            'appointments.location_rate_limits.consume_location_limit',
             side_effect=DatabaseError,
         ):
             failed = resolve_location_route(
@@ -320,7 +320,7 @@ class BookingLocationViewTests(TestCase):
     def test_provider_error_preserves_safe_contact_values_without_route_or_appointment(self):
         self.advance_to_customer()
         with patch(
-            'apps.showcase_site.appointments.google_places.GooglePlacesClient.resolve',
+            'appointments.google_places.GooglePlacesClient.resolve',
             side_effect=LocationProviderError(LocationError.TIMEOUT),
         ):
             response = self.post(self.customer_data())
@@ -353,15 +353,15 @@ class BookingLocationViewTests(TestCase):
 
         with (
             patch(
-                'apps.showcase_site.appointments.google_places.GooglePlacesClient.resolve',
+                'appointments.google_places.GooglePlacesClient.resolve',
                 return_value=make_resolved_place(),
             ),
             patch(
-                'apps.showcase_site.appointments.google_routes.GoogleRoutesClient.calculate',
+                'appointments.google_routes.GoogleRoutesClient.calculate',
                 return_value=CalculatedRoute(7000, 14000),
             ),
             patch(
-                'apps.showcase_site.appointments.views.integrations.prepare_final_submission'
+                'appointments.views.integrations.prepare_final_submission'
             ) as prepare,
         ):
             response = self.post({

@@ -9,12 +9,12 @@ from django.utils import timezone, translation
 from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from apps.showcase_site.appointments.admin import OneOffAvailabilityAdmin
-from apps.showcase_site.appointments.constants import OneOffCopyMode
-from apps.showcase_site.appointments.forms import OneOffAvailabilityCopyForm
-from apps.showcase_site.appointments.models import OneOffAvailabilityWindow
-from apps.showcase_site.appointments.selectors import get_schedule_intervals
-from apps.showcase_site.appointments.services import copy_one_off_availability
+from appointments.admin import OneOffAvailabilityAdmin
+from appointments.constants import OneOffCopyMode
+from appointments.forms import OneOffAvailabilityCopyForm
+from appointments.models import OneOffAvailabilityWindow
+from appointments.selectors import get_schedule_intervals
+from appointments.services import copy_one_off_availability
 
 
 class OneOffAvailabilityCopyFormTests(TestCase):

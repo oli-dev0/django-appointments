@@ -8,6 +8,10 @@
 - Session draft helpers: `appointments/drafts.py`
 - Forms: `appointments/forms.py`
 - Templates: `appointments/templates/showcase_site/appointments/`
+- Reference site shell: `appointments/templates/showcase_site/base.html` and
+  `appointments/templates/showcase_site/partials/`
+- Reference site theme: `appointments/static/showcase_site/css/site.css` and
+  `appointments/static/showcase_site/js/site.js`
 - Scoped CSS: `appointments/static/showcase_site/appointments/css/booking.css`
 - Service-selection behavior: `appointments/static/showcase_site/appointments/js/booking.js`
 - Review discount behavior: `appointments/static/showcase_site/appointments/js/booking-review.js`
@@ -18,6 +22,13 @@ Cleaned primitive values are stored below `showcase_booking_draft` in the existi
 database session. Each valid POST redirects before rendering the next step.
 The submitted hidden step is checked against the server-owned current step
 before back, restart, or continue actions are processed.
+
+The bundled reference frontend supplies the same appointment styling and
+light/dark token values as the source implementation, with sanitized branding
+and no analytics or production-only assets. The templates intentionally keep
+the `showcase_site` URL namespace so a host can wire the booking routes and its
+own `home`, `services`, `prices`, `contact`, `privacy`, and `terms` pages. A
+minimal route example is available in `examples/host_integration/urls.py`.
 
 Authoritative service publication, vehicle prices, duration, availability,
 conflicts, place selection, route result, discount result, quote arithmetic,

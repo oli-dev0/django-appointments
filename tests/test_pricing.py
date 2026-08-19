@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from django.test import SimpleTestCase
 
-from apps.showcase_site.appointments.pricing import (
+from appointments.pricing import (
     TRAVEL_FREE_DISTANCE_KM,
     TRAVEL_RATE_PER_KM,
     calculate_quote,

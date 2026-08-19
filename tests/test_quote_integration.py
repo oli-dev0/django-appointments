@@ -6,15 +6,15 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.showcase_site.appointments.integrations import (
+from appointments.integrations import (
     FinalSubmissionPreparation,
     IntegrationReadiness,
     NotificationAcceptance,
 )
-from apps.showcase_site.appointments.location import LocationRouteResult, selection_fingerprint
-from apps.showcase_site.appointments.models import Appointment, AppointmentService
-from apps.showcase_site.appointments.pricing import quote_fingerprint
-from apps.showcase_site.appointments.services import (
+from appointments.location import LocationRouteResult, selection_fingerprint
+from appointments.models import Appointment, AppointmentService
+from appointments.pricing import quote_fingerprint
+from appointments.services import (
     BookingDraft,
     BookingOutcome,
     create_confirmed_appointment,
@@ -110,7 +110,7 @@ class QuotePersistenceTests(TestCase):
         self.assertFalse(AppointmentService.objects.exists())
 
     def test_quote_fingerprint_rejects_catalogue_or_route_changes_before_persistence(self):
-        from apps.showcase_site.appointments.pricing import calculate_quote
+        from appointments.pricing import calculate_quote
 
         quote = calculate_quote(
             (self.service,),
@@ -223,7 +223,7 @@ class QuoteReviewResponseTests(TestCase):
         self.assertNotContains(response, 'Afspraak bevestigen')
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result={'one_way_distance_metres': 6250},
@@ -231,7 +231,7 @@ class QuoteReviewResponseTests(TestCase):
         ),
     )
     @patch(
-        'apps.showcase_site.appointments.views.integrations.accept_owner_notification',
+        'appointments.views.integrations.accept_owner_notification',
         return_value=NotificationAcceptance(accepted=True),
     )
     def test_hidden_posted_quote_values_are_ignored(self, _notify, _prepare):
@@ -257,7 +257,7 @@ class QuoteReviewResponseTests(TestCase):
         self.assertEqual(appointment.estimated_total, Decimal('49.38'))
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result={'one_way_distance_metres': 6250},
@@ -296,7 +296,7 @@ class QuoteReviewResponseTests(TestCase):
         self.assertEqual(Appointment.objects.get().estimated_total, Decimal('49.38'))
 
     @patch(
-        'apps.showcase_site.appointments.views.integrations.prepare_final_submission',
+        'appointments.views.integrations.prepare_final_submission',
         return_value=FinalSubmissionPreparation(
             IntegrationReadiness.READY,
             location_result=LocationRouteResult(

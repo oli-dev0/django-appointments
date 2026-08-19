@@ -6,14 +6,14 @@ from unittest.mock import patch
 from django.db import connection, connections
 from django.test import TestCase, TransactionTestCase, override_settings
 
-from apps.showcase_site.appointments.models import (
+from appointments.models import (
     Appointment,
     AppointmentService,
     OneOffAvailabilityWindow,
     UnavailabilityPeriod,
     WeeklyAvailabilityWindow,
 )
-from apps.showcase_site.appointments.selectors import (
+from appointments.selectors import (
     get_available_starts,
     get_bookable_services,
     get_schedule_intervals,
@@ -22,7 +22,7 @@ from apps.showcase_site.appointments.selectors import (
     merge_intervals,
     subtract_intervals,
 )
-from apps.showcase_site.appointments.services import (
+from appointments.services import (
     BookingDraft,
     BookingOutcome,
     RescheduleOutcome,

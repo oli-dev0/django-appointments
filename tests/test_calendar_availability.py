@@ -5,13 +5,13 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.showcase_site.appointments.drafts import SESSION_KEY, new_booking_state
-from apps.showcase_site.appointments.models import (
+from appointments.drafts import SESSION_KEY, new_booking_state
+from appointments.models import (
     Appointment,
     UnavailabilityPeriod,
     WeeklyAvailabilityWindow,
 )
-from apps.showcase_site.appointments.selectors import get_month_availability
+from appointments.selectors import get_month_availability
 from apps.showcase_site.diensten.models import Service
 
 from .helpers import (

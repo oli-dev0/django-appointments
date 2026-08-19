@@ -10,30 +10,30 @@ from django.db import DatabaseError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from apps.showcase_site.appointments.drafts import restart_booking
-from apps.showcase_site.appointments.google_places import (
+from appointments.drafts import restart_booking
+from appointments.google_places import (
     PLACES_FIELD_MASK,
     GooglePlacesClient,
 )
-from apps.showcase_site.appointments.google_routes import (
+from appointments.google_routes import (
     ROUTES_ENDPOINT,
     ROUTES_FIELD_MASK,
     GoogleRoutesClient,
 )
-from apps.showcase_site.appointments.location import (
+from appointments.location import (
     LocationError,
     LocationProviderError,
     LocationRouteResult,
     ResolvedPlace,
     selection_fingerprint,
 )
-from apps.showcase_site.appointments.location_rate_limits import (
+from appointments.location_rate_limits import (
     PLACE_DETAILS,
     ROUTES,
     SESSION_KEY,
     consume_location_limit,
 )
-from apps.showcase_site.appointments.models import LocationProviderQuota
+from appointments.models import LocationProviderQuota
 
 from .helpers import GOOGLE_ADDRESS, GOOGLE_ORIGIN_PLACE_ID, GOOGLE_PLACE_ID
 

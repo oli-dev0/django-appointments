@@ -5,15 +5,15 @@ from unittest.mock import patch
 from django.test import override_settings
 from django.utils import timezone
 
-from apps.showcase_site.appointments.google_routes import CalculatedRoute
-from apps.showcase_site.appointments.location import ResolvedPlace, selection_fingerprint
-from apps.showcase_site.appointments.models import (
+from appointments.google_routes import CalculatedRoute
+from appointments.location import ResolvedPlace, selection_fingerprint
+from appointments.models import (
     Appointment,
     AppointmentDay,
     AppointmentService,
     WeeklyAvailabilityWindow,
 )
-from apps.showcase_site.appointments.selectors import localize_wall_time
+from appointments.selectors import localize_wall_time
 from apps.showcase_site.diensten.models import Service
 
 
@@ -39,11 +39,11 @@ def google_location_provider(*, one_way_metres=5000, address=GOOGLE_ADDRESS):
             SHOWCASE_GOOGLE_ROUTES_ORIGIN_PLACE_ID=GOOGLE_ORIGIN_PLACE_ID,
         ),
         patch(
-            'apps.showcase_site.appointments.google_places.GooglePlacesClient.resolve',
+            'appointments.google_places.GooglePlacesClient.resolve',
             return_value=make_resolved_place(address=address),
         ),
         patch(
-            'apps.showcase_site.appointments.google_routes.GoogleRoutesClient.calculate',
+            'appointments.google_routes.GoogleRoutesClient.calculate',
             return_value=CalculatedRoute(one_way_metres, one_way_metres * 2),
         ),
     ):

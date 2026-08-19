@@ -11,18 +11,18 @@ from post_office import mail as post_office_mail
 from post_office.models import STATUS, Email
 
 from apps.showcase_site.acties.models import Announcement
-from apps.showcase_site.appointments.constants import PHOTO_CONSENT_TEXT
-from apps.showcase_site.appointments.forms import BookingReviewForm
-from apps.showcase_site.appointments.models import (
+from appointments.constants import PHOTO_CONSENT_TEXT
+from appointments.forms import BookingReviewForm
+from appointments.models import (
     Appointment,
     AppointmentEmail,
     AppointmentSubmissionQuota,
 )
-from apps.showcase_site.appointments.notifications import (
+from appointments.notifications import (
     send_booking_notification,
     send_due_follow_up_notifications,
 )
-from apps.showcase_site.appointments.services import (
+from appointments.services import (
     BookingDraft,
     BookingOutcome,
     calculate_discounted_quote,
@@ -233,7 +233,7 @@ class AppointmentDiscountTests(TestCase):
         code.max_uses = 2
         code.save(update_fields=('max_uses', 'updated_at'))
         with patch(
-            'apps.showcase_site.appointments.models.AppointmentService.objects.bulk_create',
+            'appointments.models.AppointmentService.objects.bulk_create',
             side_effect=RuntimeError,
         ):
             with self.assertRaises(RuntimeError):
@@ -357,7 +357,7 @@ class AppointmentNotificationTests(TransactionTestCase):
 
     def test_notification_queue_failure_is_retryable_and_preserves_booking(self):
         with patch(
-            'apps.showcase_site.appointments.notifications.mail.create',
+            'appointments.notifications.mail.create',
             side_effect=DatabaseError('queue unavailable'),
         ):
             result = send_booking_notification(self.appointment)
@@ -395,7 +395,7 @@ class AppointmentNotificationTests(TransactionTestCase):
     def test_retry_reconciles_linked_queued_email_after_database_failure(self):
         with (
             patch(
-                'apps.showcase_site.appointments.notifications._mark_accepted',
+                'appointments.notifications._mark_accepted',
                 side_effect=DatabaseError('status update unavailable'),
             ),
             self.assertRaises(DatabaseError),
@@ -435,7 +435,7 @@ class AppointmentNotificationTests(TransactionTestCase):
 
     def test_management_command_reports_success(self):
         with patch(
-            'apps.showcase_site.appointments.management.commands.send_appointment_followups.send_due_follow_up_notifications',
+            'appointments.management.commands.send_appointment_followups.send_due_follow_up_notifications',
             return_value=type('Result', (), {'sent': 1, 'skipped': 2, 'failed': 0})(),
         ):
             call_command('send_appointment_followups')
