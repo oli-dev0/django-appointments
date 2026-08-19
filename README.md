@@ -42,34 +42,38 @@ production architecture instead of inventing a misleading standalone system.
 
 ## Integration outline
 
-1. Copy `apps/showcase_site/appointments` into a Django project and add
+1. Copy the root [`appointments/`](appointments/) folder into the host project's
+   `apps/showcase_site/appointments/` package and add
    `apps.showcase_site.appointments.AppointmentsConfig` to `INSTALLED_APPS`.
 2. Provide or adapt the host contracts listed above.
 3. Include the booking views in the host site's URL configuration.
-4. Add the settings from `.env.example` through the project's normal settings
-   layer. Keep browser and server Google credentials separate.
+4. Add the settings documented in
+   [`docs/tech-backend-web-api.md`](docs/tech-backend-web-api.md#configuration)
+   through the project's normal settings layer. Keep browser and server Google
+   credentials separate.
 5. Run migrations, collect static files, and configure the email queue and
    `send_appointment_followups` schedule when those integrations are enabled.
 
 ## Documentation
 
-- [Feature overview](docs/showcase_site/appointments/overview.md)
-- [Data model](docs/showcase_site/appointments/database.md)
-- [Services and selectors](docs/showcase_site/appointments/services-selectors.md)
-- [Backend and integration design](docs/showcase_site/appointments/tech-backend-web-api.md)
-- [Product behavior](docs/showcase_site/appointments/product-web.md)
-- [Security and design decisions](docs/showcase_site/appointments/decisions.md)
-- [Locale behavior](docs/showcase_site/appointments/locale.md)
-- [Focused test coverage](docs/showcase_site/appointments/tests-backend-web-api.md)
+- [Feature overview](docs/overview.md)
+- [Data model](docs/database.md)
+- [Services and selectors](docs/services-selectors.md)
+- [Backend and integration design](docs/tech-backend-web-api.md)
+- [Product behavior](docs/product-web.md)
+- [Security and design decisions](docs/decisions.md)
+- [Locale behavior](docs/locale.md)
+- [API boundary](docs/api.md)
+- [Focused test coverage](docs/tests-backend-web-api.md)
 
 ## Verification
 
 Within a compatible host project:
 
 ```bash
-DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.showcase_site.appointments
-uv run ruff check apps/showcase_site/appointments tests/showcase_site/appointments
-node --check apps/showcase_site/appointments/static/showcase_site/appointments/js/google-places.js
+DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests
+uv run ruff check appointments tests
+node --check appointments/static/showcase_site/appointments/js/google-places.js
 ```
 
 The tests in this extracted repository cannot run independently because the host

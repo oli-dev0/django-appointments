@@ -2,15 +2,16 @@
 
 ## Web Implementation
 
-- URL integration: `apps/showcase_site/urls.py`
-- Views: `apps/showcase_site/appointments/views.py`
-- Session draft helpers: `apps/showcase_site/appointments/drafts.py`
-- Forms: `apps/showcase_site/appointments/forms.py`
-- Templates: `apps/showcase_site/appointments/templates/showcase_site/appointments/`
-- Scoped CSS: `apps/showcase_site/appointments/static/showcase_site/appointments/css/booking.css`
-- Service-selection behavior: `apps/showcase_site/appointments/static/showcase_site/appointments/js/booking.js`
-- Review discount behavior: `apps/showcase_site/appointments/static/showcase_site/appointments/js/booking-review.js`
-- Places enhancement: `apps/showcase_site/appointments/static/showcase_site/appointments/js/google-places.js`
+- URL integration: supplied by the host project; this showcase does not include
+  its URL configuration
+- Views: `appointments/views.py`
+- Session draft helpers: `appointments/drafts.py`
+- Forms: `appointments/forms.py`
+- Templates: `appointments/templates/showcase_site/appointments/`
+- Scoped CSS: `appointments/static/showcase_site/appointments/css/booking.css`
+- Service-selection behavior: `appointments/static/showcase_site/appointments/js/booking.js`
+- Review discount behavior: `appointments/static/showcase_site/appointments/js/booking-review.js`
+- Places enhancement: `appointments/static/showcase_site/appointments/js/google-places.js`
 
 The function-based `booking` view owns an explicit five-step state machine.
 Cleaned primitive values are stored below `showcase_booking_draft` in the existing
@@ -28,7 +29,8 @@ restart or expiry.
 `BookingServiceForm.clean_services()` requires at least one published premium
 service whenever services are submitted; this is the authoritative guard
 against standalone extras. The services-step template marks extra inputs as
-disabled when no premium service is selected, and `booking.js` keeps that state
+disabled when no premium service is selected, and
+`appointments/static/showcase_site/appointments/js/booking.js` keeps that state
 in sync in the browser: selecting a premium enables extras, while removing the
 last premium clears and disables them. The view supplies each service card's
 formatted minimum vehicle price for presentation only; pricing and quote
@@ -47,14 +49,14 @@ session-safe distance and discount values, redirects to the refreshed review,
 and requires another unchanged confirmation. Customer-posted totals, prices,
 and distances are ignored.
 
-`integrations.py` keeps typed preparation and notification boundaries while
+`appointments/integrations.py` keeps typed preparation and notification boundaries while
 delegating implemented behavior to the appointment services. Final preparation
 recalculates the authoritative discount and quote. Appointment creation locks
 limited-use codes, rechecks capacity and eligibility, consumes the global final
 submission quota, and writes the appointment and snapshots atomically. Public
 appointment calls to action now route to `/appointments/afspraak/`.
 
-`notifications.py` owns booking and follow-up message construction, durable
+`appointments/notifications.py` owns booking and follow-up message construction, durable
 `AppointmentEmail` idempotency, short-lived dispatch claims, Post Office
 creation, and safe retry reconciliation. Initial booking mail is stored with
 high priority and accepted once the durable Post Office row is linked; the
@@ -65,13 +67,13 @@ customer notes in the initial booking message, and sets the validated customer
 email as `Reply-To`. Only safe error categories and the appointment primary key
 are logged.
 
-`booking_rate_limits.py` owns one database-backed fixed-window counter for
+`appointments/booking_rate_limits.py` owns one database-backed fixed-window counter for
 final booking submissions. The limit is intentionally service-wide and does
 not store an IP address, session key, or customer data.
 
 ## Google Location Boundary
 
-`location.py` owns strict place-ID validation, keyed selection fingerprints,
+`appointments/location.py` owns strict place-ID validation, keyed selection fingerprints,
 JSON-safe session values, route freshness, and orchestration. The browser sends
 only a selected place ID and display string. Django ignores the display string
 as authoritative, resolves the place with Place Details, validates a complete
@@ -79,7 +81,8 @@ street address, then requests a driving route from the configured origin. The
 server doubles Google's one-way integer metres exactly once for the existing
 round-trip pricing contract.
 
-`google_places.py` and `google_routes.py` use fixed HTTPS endpoints, explicit
+`appointments/google_places.py` and `appointments/google_routes.py` use fixed
+HTTPS endpoints, explicit
 timeouts, minimal field masks, bounded response bodies, no automatic retries,
 and stable safe error codes. The server key is sent only in `X-Goog-Api-Key`.
 Provider calls happen before appointment creation enters its atomic database
@@ -87,7 +90,7 @@ service. A fresh route bound to the same place fingerprint is reused; stale or
 mismatched state is resolved again. If a final refresh changes the normalized
 address or distance, the view redirects to the updated review before booking.
 
-`location_rate_limits.py` applies independent fixed-window counters for Place
+`appointments/location_rate_limits.py` applies independent fixed-window counters for Place
 Details and Routes. Session counters survive booking restart. Service-wide
 counters use `LocationProviderQuota` rows and database locking. Both counters
 are consumed before external I/O, and a limiter database error fails closed.
@@ -113,7 +116,7 @@ distance value.
 
 ## Admin and Permissions
 
-`apps/showcase_site/appointments/admin.py` registers availability and appointment
+`appointments/admin.py` registers availability and appointment
 models only with `showcase_admin_site`. The existing owner group, staff, active-user,
 dedicated-host, and OTP checks apply. Internal day and service-snapshot models
 are registered as hidden internal models and expose no module or object
@@ -144,7 +147,8 @@ window with operation totals.
 optional positive integer and defaults to `30`; invalid non-positive values
 stop settings startup with `ImproperlyConfigured`.
 
-Google location configuration is listed in `.env.example`:
+Google location configuration must be added through the host project's settings
+and environment layer:
 
 | Variable | Purpose | Default outside production |
 | --- | --- | --- |

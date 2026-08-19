@@ -1,6 +1,7 @@
 # Appointments Database
 
-Migrations `0001_initial.py` through `0009_appointment_photo_consent.py`
+Migrations `appointments/migrations/0001_initial.py` through
+`appointments/migrations/0010_appointment_vehicle_make_model.py`
 define nine models under the stable `showcase_site_appointments` app label.
 
 - `WeeklyAvailabilityWindow` stores active local-time windows by weekday.

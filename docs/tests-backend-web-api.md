@@ -2,20 +2,18 @@
 
 Relevant files:
 
-- `tests/showcase_site/appointments/test_models_and_forms.py`
-- `tests/showcase_site/appointments/test_google_location.py`
-- `tests/showcase_site/appointments/test_location_integration.py`
-- `tests/showcase_site/appointments/test_pricing.py`
-- `tests/showcase_site/appointments/test_quote_integration.py`
-- `tests/showcase_site/appointments/test_discounts_and_notifications.py`
-- `tests/showcase_site/appointments/test_migrations.py`
-- `tests/showcase_site/appointments/test_availability_copy.py`
-- `tests/showcase_site/appointments/test_selectors_and_services.py`
-- `tests/showcase_site/appointments/test_views_and_admin.py`
-- `tests/showcase_site/appointments/helpers.py`
-- `tests/showcase_site/test_admin.py`
-- `tests/showcase_site/test_permission_grouping.py`
-- `tests/my_website/test_site.py` (`ProductionSettingsTests`)
+- `tests/test_models_and_forms.py`
+- `tests/test_google_location.py`
+- `tests/test_location_integration.py`
+- `tests/test_pricing.py`
+- `tests/test_quote_integration.py`
+- `tests/test_discounts_and_notifications.py`
+- `tests/test_migrations.py`
+- `tests/test_availability_copy.py`
+- `tests/test_calendar_availability.py`
+- `tests/test_selectors_and_services.py`
+- `tests/test_views_and_admin.py`
+- `tests/helpers.py`
 
 Coverage includes model validation and database constraints; service snapshots
 and protected deletes; published-service selection; weekly, one-off, closure,
@@ -87,11 +85,9 @@ is skipped explicitly on SQLite.
 Targeted commands:
 
 ```bash
-UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.showcase_site.appointments.test_availability_copy
-UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.showcase_site.appointments tests.showcase_site.test_admin tests.showcase_site.test_permission_grouping
-UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.showcase_site
-UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.my_website.test_site.ProductionSettingsTests
+UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests.test_availability_copy
+UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py test tests
 UV_CACHE_DIR=/tmp/host-project-uv-cache DJANGO_SETTINGS_MODULE=config.settings.local uv run python manage.py makemigrations --check --dry-run
-UV_CACHE_DIR=/tmp/host-project-uv-cache uv run ruff check apps/showcase_site/appointments tests/showcase_site/appointments
-node --check apps/showcase_site/appointments/static/showcase_site/appointments/js/google-places.js
+UV_CACHE_DIR=/tmp/host-project-uv-cache uv run ruff check appointments tests
+node --check appointments/static/showcase_site/appointments/js/google-places.js
 ```

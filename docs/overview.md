@@ -8,7 +8,8 @@ owner schedule management for Example Auto Care.
 - Public start: `GET|POST /appointments/afspraak/`
 - Session-only confirmation: `GET /appointments/afspraak/bevestigd/`
 - Owner management: a dedicated two-factor-protected admin site
-- Django app: `apps.showcase_site.appointments`
+- Showcase source folder: `appointments/` at the repository root
+- Host-project Django app: `apps.showcase_site.appointments`
 - App label: `showcase_site_appointments`
 
 The public flow is active and the site's appointment calls to action open it.
